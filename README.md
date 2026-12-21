@@ -182,6 +182,42 @@ const heartbeat = startHeartbeat(log);
 heartbeat.stop();
 ```
 
+## API
+
+Three entry points. Details are in the sections above.
+
+### `@andrewpopov/log-kit`
+
+- `createLogger(options: CreateLoggerOptions): Logger`: see Usage. Throws `LogConfigError` `INVALID_LOG_LEVEL` for a bad level (or `LOG_LEVEL`) and `INVALID_ARGUMENT` for bad options.
+- `startHeartbeat(logger: Logger, options: HeartbeatOptions = {}): Heartbeat`: see Heartbeat. Throws `LogConfigError` `INVALID_HEARTBEAT_INTERVAL`.
+- `LogConfigError extends Error`: `name` is `'LogConfigError'`; `code: LogConfigErrorCode`; constructor `(code, message)`.
+- `LOG_LEVELS`: `['trace', 'debug', 'info', 'warn', 'error', 'fatal']`.
+
+Types:
+
+- `Logger`: `trace`, `debug`, `info`, `warn`, `error`, `fatal` (each a `LogMethod`) and `child(bindings: LogFields): Logger`.
+- `LogMethod`: callable as `(msg)`, `(fields, msg)` or `(err: Error, msg?)`.
+- `LogFields`: `Record<string, unknown>`.
+- `LogLevel`: the `LOG_LEVELS` union.
+- `LogDestination`: `{ readonly file: string }`.
+- `CreateLoggerOptions`: `app` (required), `level?`, `proc?`, `destination?`, `redact?`.
+- `RedactOptions`: `keys?` (extra key names replaced with `[REDACTED]`), `allowPaths?` (dotted paths allowed inside `body`, `payload`, `data` and `rawBody`).
+- `LogConfigErrorCode`: `'INVALID_LOG_LEVEL' | 'INVALID_ARGUMENT' | 'INVALID_HEARTBEAT_INTERVAL'`.
+- `HeartbeatOptions`: `intervalMs?` (default `300000`, integer of at least `1000`).
+- `Heartbeat`: `stop(): void`, idempotent.
+
+### `@andrewpopov/log-kit/express`
+
+Needs the optional `express` peer (`>=4`).
+
+- `httpLogger(options: HttpLoggerOptions): RequestHandler`: one line per request; see HTTP (Express). Sets `req.log` and `res.locals.reqId`.
+- `UNMATCHED_ROUTE`: `'__unmatched__'`, the `http.route` fallback.
+- `HttpLoggerOptions` (type): `logger` (required), `routes?`, `ignore?`, `reqIdHeader?` (default `x-request-id`).
+
+### `@andrewpopov/log-kit/schema/log-line.json`
+
+JSON Schema (draft 2020-12) of the emitted line; see Line schema v1.
+
 ## Verify
 
 `npm install && npm run verify`. Run `npm run hooks` once after cloning to enable the pre-push gate.
