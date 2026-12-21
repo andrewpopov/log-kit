@@ -210,7 +210,7 @@ Types:
 
 Needs the optional `express` peer (`>=4`).
 
-- `httpLogger(options: HttpLoggerOptions): RequestHandler`: one line per request; see HTTP (Express). Sets `req.log` and `res.locals.reqId`.
+- `httpLogger(options: HttpLoggerOptions): RequestHandler`: one line per request; see HTTP (Express). Sets `req.log` and `res.locals.reqId`. Throws `LogConfigError` `INVALID_ARGUMENT` at construction for a bad `logger`, `routes`, `ignore` or `reqIdHeader`.
 - `UNMATCHED_ROUTE`: `'__unmatched__'`, the `http.route` fallback.
 - `HttpLoggerOptions` (type): `logger` (required), `routes?`, `ignore?`, `reqIdHeader?` (default `x-request-id`).
 
