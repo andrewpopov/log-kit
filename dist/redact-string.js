@@ -16,10 +16,15 @@ const URL_END = String.raw `\s"<>\x60\\`;
 /** `://user:pass@host`. Greedy, so a password containing `@` is consumed up to the last one before the path. */
 const USERINFO = new RegExp(String.raw `:\/\/[^${URL_END}/?#]+@`, 'g');
 /**
- * The first `?` or `#` after `://host/path`, and everything after it. The lookbehind scans back only to the previous
- * `?`, `#` or URL end, so a run of them costs nothing extra.
+ * A URL from `://` to its end. The query and fragment are found inside the match (`redactUrlTail`), not by a lookbehind
+ * from each `?` or `#`: Node 22 runs that lookbehind at every character, which is quadratic on a long string.
  */
-const URL_TAIL = new RegExp(String.raw `(?<=:\/\/[^${URL_END}?#]*)[?#][^${URL_END}]*`, 'g');
+const URL_REST = new RegExp(String.raw `:\/\/[^${URL_END}]*`, 'g');
+/** The URL up to its first `?` or `#`; everything after that is redacted. */
+function redactUrlTail(url) {
+    const tail = url.search(/[?#]/);
+    return tail === -1 ? url : `${url.slice(0, tail)}?${exports.REDACTED}`;
+}
 /** A query or fragment with no scheme (`/cb?code=abc`, `/cb#access_token=abc`): only when it opens with `name=`. */
 const RELATIVE_QUERY = new RegExp(String.raw `[?#](?=[\w%.~+\-\[\]]*=)[^${URL_END}]*`, 'g');
 /** A quoted string (escape-aware, so `"a\\"b"` is one value), otherwise everything to the end of the line. */
@@ -108,7 +113,7 @@ function sanitizeString(value) {
     let basicCredentials = 0;
     let text = value
         .replace(USERINFO, `://${exports.REDACTED}@`)
-        .replace(URL_TAIL, `?${exports.REDACTED}`)
+        .replace(URL_REST, redactUrlTail)
         .replace(RELATIVE_QUERY, `?${exports.REDACTED}`)
         .replace(NAME_VALUE, redactNameValue)
         .replace(WORD_NAME_VALUE, redactNameValue)
