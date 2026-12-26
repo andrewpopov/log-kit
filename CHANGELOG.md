@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.2
+
+- Resolve @andrewpopov dependencies from the fleet registry
+  Installs now resolve `@andrewpopov` dependencies from the fleet registry at `https://npm.tail615381.ts.net/` through a committed `.npmrc`, pinned to the same exact versions as before, instead of from `github:andrewpopov/<kit>#<tag>` git refs. There is no behaviour change.
+- Redacting a long string no longer blocks the process on Node 22
+  The URL query rule used a lookbehind that Node 22 runs at every character, so its cost grew with the square of the string's length: one 16 KB value could block for 100 ms or more. The rule now matches the whole URL and cuts it at the first `?` or `#`. What is redacted is unchanged.
+
 ## 0.1.1
 
 - Installing from git no longer runs a full dependency install: the `prepare` script is gone (run `npm run hooks` once after cloning) and `build` is now `compile`
